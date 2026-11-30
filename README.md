@@ -1,17 +1,35 @@
-# 🤫 Quiet Consensus — 눈치 안 보는 실시간 합의 엔진
+<h1 align="center">Quiet Consensus</h1>
 
-> 각자 **비밀로** 원하는 걸 넣으면, 모두가 보는 화면에서 "가장 덜 손해 보는 안"을 실시간으로 찾습니다.
-> 데모 상황: 팀 점심·회식 장소 정하기 (가상 식당 25곳)
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-007396?style=flat&logo=openjdk&logoColor=white" alt="Java 21" />
+  <img src="https://img.shields.io/badge/Spring%20Boot-4-6DB33F?style=flat&logo=springboot&logoColor=white" alt="Spring Boot 4" />
+  <img src="https://img.shields.io/badge/WebSocket-STOMP-010101?style=flat" alt="WebSocket STOMP" />
+  <img src="https://img.shields.io/badge/Claude-Haiku-D97757?style=flat" alt="Claude Haiku" />
+  <img src="https://img.shields.io/badge/JUnit-5-25A162?style=flat&logo=junit5&logoColor=white" alt="JUnit 5" />
+  <img src="https://img.shields.io/badge/tests-57-2EA44F?style=flat" alt="tests 57" />
+</p>
 
-`2026.10 – 2026.11 · 개인 프로젝트 (설계 · 백엔드 · 화면 · 평가)` · Java 21 · Spring Boot 4 · WebSocket(STOMP) · Claude API
+<p align="center">
+  <strong>각자 비밀로 원하는 걸 넣으면, 모두가 보는 화면에서 가장 덜 손해 보는 안을 실시간으로 찾는 합의 엔진</strong><br/>
+  데모 상황은 팀 점심·회식 장소 정하기(가상 식당 25곳)입니다. "Multiplayer AI" 해커톤 아이디어를 검증하려고 만든 PoC에서 시작해, 실시간 동시성, 서버에서 지키는 익명, LLM을 서비스에 안전하게 붙이는 방법을 테스트와 측정으로 확인했습니다.
+</p>
 
-"Multiplayer AI" 해커톤 아이디어를 검증하려고 만든 PoC에서 시작했습니다. 실시간 동시성, 서버에서 지키는 익명, LLM을 서비스에 안전하게 붙이는 방법을 테스트와 측정으로 확인하는 데 집중했습니다.
+<p align="center">
+  <img src="docs/images/demo.gif" alt="시연 — 공용 화면과 폰 3대: 비밀 입력, 제출, 각자 카드에 👍/👎, 거부권, AI 중재자 질문으로 후보 13곳 → 18곳, 진행자 확정, 알레르기 익명 확인 요청" width="860" />
+</p>
 
-### 🎬 시연
+<p align="center">
+  <sub>2배속 · 공용 화면(TV) + 폰 3대를 동시에 녹화 · AI 키 없이 실행해서 중재자 질문은 코드가 만든 기본 문장입니다 · 2026.10 – 2026.11 개인 프로젝트</sub>
+</p>
 
-<img src="docs/images/demo.gif" alt="시연 — 공용 화면과 폰 3대: 비밀 입력, 제출, 각자 카드에 👍/👎, 거부권, AI 중재자 질문으로 후보 13곳 → 18곳, 진행자 확정, 알레르기 익명 확인 요청" width="100%">
-
-<sub>2배속 · 공용 화면(TV) + 폰 3대를 동시에 녹화 · AI 키 없이 실행해서 중재자 질문은 코드가 만든 기본 문장입니다</sub>
+<p align="center">
+  <a href="#왜-만들었나">왜 만들었나</a> ·
+  <a href="#어떻게-동작하나">동작</a> ·
+  <a href="#핵심-설계-판단">핵심 설계</a> ·
+  <a href="#숫자로-확인한-것">숫자</a> ·
+  <a href="#실행-방법">실행 방법</a> ·
+  <a href="#한계와-다음-단계">한계</a>
+</p>
 
 https://github.com/user-attachments/assets/be72130d-4ee6-41f8-8dd4-dbb983f4bdbd
 
@@ -20,20 +38,15 @@ https://github.com/user-attachments/assets/be72130d-4ee6-41f8-8dd4-dbb983f4bdbd
 <!-- 배포 링크: 배포 후 추가 -->
 
 | 공용 화면 (후보 블록 보드) | 내 폰 (AI 중재자 질문) |
-|---|---|
-| <img src="docs/images/demo-screen-board.png" alt="공용 화면 — 후보 블록 보드와 AI 판단 타임라인" width="560"> | <img src="docs/images/demo-phone-mediator.png" alt="폰 화면 — 나에게만 온 AI 중재자 질문" width="200"> |
+|
 
-<sub>2026-11-04 실행 화면 (가상 식당 15곳 시절이라 "2곳 → 6곳". 지금 25곳에서는 같은 조건이 3곳 → 9곳)</sub>
-
----
-
-## 📖 왜 만들었나
+## 왜 만들었나
 
 회식 메뉴를 정할 때 "아무거나요" 하다가 결국 부장님이 먹고 싶은 곳으로 가 본 적이 있을 겁니다. **권력 차이가 있는 그룹에서는 다들 진짜 의견을 숨깁니다.** 지금의 AI 채팅은 혼자 쓰는 도구라서, 이렇게 **여럿이 같이 정하는 순간**에는 쓰기 어렵습니다.
 
 Quiet Consensus는 의견은 **비밀로** 받고, 결정은 **공정한 규칙**으로 내리고, AI는 **막힌 곳을 한 사람에게만 조용히 묻는** 역할을 맡습니다.
 
-## 🔄 어떻게 동작하나
+## 어떻게 동작하나
 
 ```mermaid
 flowchart LR
@@ -52,7 +65,7 @@ flowchart LR
 
 "아무도 못 봄"은 화면에서 가리는 게 아니라 **서버가 아예 보내지 않습니다.**
 
-## ✨ 핵심 설계 판단
+## 핵심 설계 판단
 
 ### 1. LLM은 말을 옮기기만, 결정은 코드가
 - LLM은 "어제 짬뽕 먹어서 중식은 좀…" → `{tag: 중식, attitude: avoid}`처럼 **정해진 목록(태그 14개)** 안에서만 고릅니다 (Structured Output).
@@ -83,7 +96,7 @@ flowchart LR
 - AI 문장에 코드가 준 숫자 말고 **다른 숫자가 있거나** 금지어(알레르기)가 있으면 버리고 코드가 만든 문장을 보냅니다. API 키가 없거나 AI가 실패해도 버튼과 기본 문장으로 동작합니다.
 - 답은 "상관없어요"(조건 삭제) / "가능하면 피할게요"(약하게) / "그대로 둘게요"로 받고, 말로 답하면 AI가 정리한 변경안을 **보여 준 뒤 본인이 적용**을 눌러야 반영됩니다. 조건은 푸는 쪽으로만 바뀝니다.
 
-## 📊 숫자로 확인한 것
+## 숫자로 확인한 것
 
 | 항목 | 결과 | 방법 |
 |---|---|---|
@@ -96,7 +109,7 @@ flowchart LR
 
 자세한 실험 10개와 실패·되돌린 기록: [docs/research.md](docs/research.md)
 
-## 🔧 직접 써 보며 찾아서 고친 문제
+## 직접 써 보며 찾아서 고친 문제
 
 | 발견 | 원인 | 해결 |
 |---|---|---|
@@ -107,7 +120,7 @@ flowchart LR
 | 아무도 👍하지 않은 곳이 확정됨 | 50%를 못 넘으면 👍를 아예 안 봄 | 최저 만족도가 비슷한 곳 중에서는 👍 반영 |
 | 결과를 보려면 다들 TV를 봐야 함 | 확정 결과가 공용 화면에만 | 폰에도 공개 결과 + "나만 보여요" 영역 분리 |
 
-## ⚠️ 한계와 다음 단계
+## 한계와 다음 단계
 
 **지금의 한계**
 - 상태는 메모리에만 있고(서버 한 대, DB·로그인 없음), 식당은 가상 데이터입니다.
@@ -124,7 +137,7 @@ flowchart LR
    - **알레르기 프로필:** 알레르기는 잘 바뀌지 않으니, 본인이 원하면 **내 기기에 기억**해 두고 다음 방에서 칩을 미리 채워 줍니다. 제출 전에 매번 확인하고, 언제든 지울 수 있게 합니다. 민감한 건강 정보라서 서버에 계정 프로필로 저장하는 건 따로 동의를 받는 선택 기능으로 둡니다.
    - **"지난번에 손해 본 사람 우선":** 같은 엔진에 이전 결과의 최저 만족도를 넘겨, 매번 같은 사람만 양보하지 않게 합니다.
 
-## 🚀 실행 방법
+## 실행 방법
 
 필요한 것: JDK 21
 
@@ -143,7 +156,7 @@ flowchart LR
 ./gradlew test --tests "*MediatorEval" -Dclaude=true    # 실제 Claude Haiku 평가 (유료, 호출 14번)
 ```
 
-## 🗂️ 구조
+## 구조
 
 | 위치 | 하는 일 |
 |---|---|
